@@ -45,13 +45,15 @@ Copy `.env.example` to `.env.local` to configure the API URL and a strong `JWT_S
 
 ## Deploy
 
-The web frontend and API are separate services:
+Deploy the Next.js frontend to Vercel and the FastAPI backend to a Python host such as Render. This repository sets the Vercel framework preset to Next.js in `vercel.json`; the API needs a persistent database and its own public URL.
 
-1. Deploy this repository's FastAPI service on Render. Use build command `pip install -r requirements.txt` and start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`.
-2. Attach a managed PostgreSQL database to the API. Set `DATABASE_URL` to its connection URL and set `JWT_SECRET_KEY` to a long random value.
-3. Set the API's `CORS_ORIGINS` to the exact Vercel site origin, for example `https://your-site.vercel.app`.
-4. In Vercel, import this GitHub repository and set `NEXT_PUBLIC_API_URL` to the deployed API URL, for example `https://your-api.onrender.com`.
-5. Redeploy the Vercel project after saving the environment variable.
+1. Deploy the FastAPI service on Render with build command `pip install -r requirements.txt` and start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`.
+2. Attach a managed PostgreSQL database to the API. Set `DATABASE_URL` to its connection URL, `JWT_SECRET_KEY` to a long random value, and `CORS_ORIGINS` to your Vercel site origin (for example, `https://your-site.vercel.app`).
+3. In Vercel, import `https://github.com/viniksan/ai-time-management-focus-flow` with the project root as the Root Directory. Vercel should use the Next.js framework preset and the `npm run build` script.
+4. Set the Vercel environment variable `NEXT_PUBLIC_API_URL` to the public FastAPI URL (for example, `https://your-api.onrender.com`), without a trailing slash. Add it to Production and Preview if you use preview deployments.
+5. Deploy the Vercel project, then open the site and confirm the login screen can reach the API. The API health check is available at `<your-api-url>/health`.
+
+SQLite is suitable for local development only. Use PostgreSQL for a deployed backend so user data persists across service restarts.
 
 ## Productivity model
 
